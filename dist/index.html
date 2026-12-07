@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="제네시스 G80을 3D로 감상하고 나만의 외장 조합을 만드는 비공식 쇼룸입니다.">
+  <title>GENESIS G80 3D SHOWROOM</title>
+  <link rel="stylesheet" href="./showroom.css">
+</head>
+<body>
+<svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></symbol>
+  <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M4 6h4l2-2h4l2 2h4v13H4z"/><circle cx="12" cy="12.5" r="3.5"/></symbol>
+  <symbol id="icon-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 3 6.7M3 12V6m0 6h6"/></symbol>
+  <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2L20 9m0-6v6h-6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="icon-sliders" viewBox="0 0 24 24"><path d="M4 6h5m4 0h7M4 12h11m4 0h1M4 18h2m4 0h10M9 3v6m6 0v6m-9 0v6"/></symbol>
+  <symbol id="icon-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+  <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.1"/></symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="icon-door" viewBox="0 0 24 24"><path d="M5 19V9l5-5h9v15ZM5 11h14m-5 3h2"/></symbol>
+  <symbol id="icon-door-open" viewBox="0 0 24 24"><path d="M4 20h15V4H9L4 9v11Zm6-8 7-4v9l-7 3v-8Zm2 3h2"/></symbol>
+  <symbol id="icon-lamp" viewBox="0 0 24 24"><path d="M17 5a7 7 0 0 0 0 14h4V5zM3 6h7M3 12h6m-6 6h7"/></symbol>
+  <symbol id="icon-trunk" viewBox="0 0 24 24"><path d="M4 17h16v3H4zm2 0 2-7h8l2 7M8 10 5 5h13"/></symbol>
+</svg>
+<div class="showroom" id="showroom">
+<header class="masthead">
+  <div class="wordmark"><strong>GENESIS</strong><span>G80 3D SHOWROOM</span></div>
+  <nav class="navigation" aria-label="쇼룸 메뉴">
+    <div class="tabs" role="tablist" aria-label="쇼룸 메뉴">
+      <button id="tab-info" type="button" role="tab" aria-selected="false" aria-controls="info-pane" tabindex="-1">차량 정보</button>
+      <button id="tab-custom" type="button" role="tab" aria-selected="true" aria-controls="custom-pane">차량 커스터마이징</button>
+      <button id="tab-analysis" type="button" role="tab" aria-selected="false" aria-controls="analysis-pane" tabindex="-1">모델링 분석</button>
+    </div>
+  </nav>
+  <button type="button" class="header-action" data-fullscreen aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-expand"></use></svg><span>전체 화면</span></button>
+</header>
+<main class="layout">
+  <section class="stage" aria-label="3D 차량 전시장">
+    <div class="stage-light" aria-hidden="true"></div>
+    <div id="scene" aria-label="Blender G80 모델" aria-busy="true"></div>
+    <div class="intro">
+      <p class="generation">GENESIS</p>
+      <h1>G80</h1>
+      <p class="subtitle">가솔린 2.5 터보 · 스탠다드</p>
+    </div>
+    <button type="button" class="panel-toggle stage-toggle" data-panel-toggle aria-controls="settings-panel" aria-expanded="true" hidden><svg class="icon" aria-hidden="true"><use href="#icon-panel"></use></svg><span>패널 펼치기</span></button>
+    <div class="load-veil" id="load-veil">
+      <p id="error" role="status">3D 모델 불러오는 중</p>
+      <progress id="load-progress" aria-label="3D 모델 로딩 진행률"></progress>
+    </div>
+    <div class="stage-meta">
+      <div class="guide" id="control-guide" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+        <p>드래그로 회전 · 스크롤 또는 두 손가락으로 확대</p>
+        <button type="button" id="dismiss-guide" class="icon-button" aria-label="조작 안내 닫기"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
+      </div>
+      <div class="current-view"><span class="status-dot"></span><span id="view-label">전면 45도</span></div>
+    </div>
+  </section>
+  <aside id="settings-panel" class="panel" aria-label="쇼룸 설정">
+    <div class="panel-top"><button type="button" data-panel-toggle class="icon-button panel-toggle" aria-controls="settings-panel" aria-expanded="true" aria-label="패널 접기"><svg class="icon" aria-hidden="true"><use href="#icon-panel"></use></svg></button></div>
+
+    <section id="custom-pane" role="tabpanel" aria-labelledby="tab-custom">
+      <h2>차량 커스터마이징</h2>
+      <div class="selected-paint"><span id="paint-indicator"></span><div><small>현재 외장 색상</small><p id="paint-name" aria-live="polite">마칼루 그레이</p></div></div>
+      <div class="accordion">
+        <details open><summary><span>외장 색상<small>국내 카탈로그 색상</small></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"></use></svg></summary><div class="detail-body"><div id="paints" class="swatches"></div><p class="note">카탈로그 색상을 화면용으로 표현했습니다.</p></div></details>
+        <details ><summary><span>휠 및 타이어<small>휠 디자인 · 타이어 · 림 지름</small></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"></use></svg></summary><div class="detail-body"><h3>휠 디자인</h3><div id="wheels" class="choices"></div><h3>타이어 표현 <span class="badge">가상 옵션</span></h3><div id="tires" class="choices"></div><div class="range-row"><label for="size">휠 지름</label><output id="size-label" for="size">18″</output></div><input id="size" type="range" min="18" max="21" value="18" data-vehicle><p id="wheel-summary" class="note" aria-live="polite"></p></div></details>
+        <details ><summary><span>도어 및 트렁크<small>개별 또는 전체 개폐</small></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"></use></svg></summary><div class="detail-body"><div class="door-map" aria-label="차량 상단 기준 도어 배치">
+          <svg viewBox="0 0 84 160" class="car-outline" aria-hidden="true"><path d="M20 12Q42 2 64 12L73 43V117L64 147Q42 157 20 147L11 117V43Z"/><path d="M20 43Q42 31 64 43L59 63H25ZM25 97h34l5 20q-22 10-44 0Z"/><path d="M15 78h9m36 0h9"/></svg>
+          <button type="button" class="part fl" data-part="Door_FL" aria-pressed="false" data-vehicle><svg class="icon" aria-hidden="true"><use href="#icon-door"></use></svg><svg class="icon" aria-hidden="true"><use href="#icon-door-open"></use></svg><span>운전석<small class="shown-state">닫힘</small></span></button><button type="button" class="part fr" data-part="Door_FR" aria-pressed="false" data-vehicle><svg class="icon" aria-hidden="true"><use href="#icon-door"></use></svg><svg class="icon" aria-hidden="true"><use href="#icon-door-open"></use></svg><span>조수석<small class="shown-state">닫힘</small></span></button><button type="button" class="part rl" data-part="Door_RL" aria-pressed="false" data-vehicle><svg class="icon" aria-hidden="true"><use href="#icon-door"></use></svg><svg class="icon" aria-hidden="true"><use href="#icon-door-open"></use></svg><span>좌측 뒷문<small class="shown-state">닫힘</small></span></button><button type="button" class="part rr" data-part="Door_RR" aria-pressed="false" data-vehicle><svg class="icon" aria-hidden="true"><use href="#icon-door"></use></svg><svg class="icon" aria-hidden="true"><use href="#icon-door-open"></use></svg><span>우측 뒷문<small class="shown-state">닫힘</small></span></button>
+          </div><div class="choices pair"><button type="button" id="all-doors" class="option" aria-pressed="false" data-vehicle>전체 도어 열기</button><button type="button" class="option trunk" data-part="Trunk" aria-pressed="false" data-vehicle><svg class="icon" aria-hidden="true"><use href="#icon-trunk"></use></svg><span>트렁크 <small class="shown-state">닫힘</small></span></button></div></div></details>
+        <details ><summary><span>자동차 조명<small>헤드램프 · 테일램프</small></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"></use></svg></summary><div class="detail-body"><div class="choices pair"><button type="button" class="option lamp" data-lamp="MLA Emitters" aria-pressed="true" data-vehicle><svg class="icon" aria-hidden="true"><use href="#icon-lamp"></use></svg><span>헤드램프 <small class="shown-state">켜짐</small></span></button><button type="button" class="option lamp" data-lamp="Tail Emitters" aria-pressed="true" data-vehicle><svg class="icon" aria-hidden="true"><use href="#icon-lamp"></use></svg><span>테일램프 <small class="shown-state">켜짐</small></span></button></div></div></details>
+        <details ><summary><span>카메라 시점<small>외관을 보는 각도 선택</small></span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"></use></svg></summary><div class="detail-body"><div class="choices view-options"><button type="button" class="option" data-view="front" aria-pressed="false" data-vehicle>전면</button><button type="button" class="option" data-view="rear" aria-pressed="false" data-vehicle>후면</button><button type="button" class="option" data-view="side" aria-pressed="false" data-vehicle>좌측면</button><button type="button" class="option" data-view="right" aria-pressed="false" data-vehicle>우측면</button><button type="button" class="option" data-view="front45" aria-pressed="false" data-vehicle>전면 45도</button><button type="button" class="option" data-view="rear45" aria-pressed="false" data-vehicle>후면 45도</button><button type="button" class="option" data-view="free" aria-pressed="false" data-vehicle>자유 시점</button></div></div></details>
+      </div>
+      <div class="quality"><label for="quality"><svg class="icon" aria-hidden="true"><use href="#icon-sliders"></use></svg> 그래픽 품질</label><select id="quality" data-vehicle><option value="low">낮음</option><option value="balanced" selected>균형</option><option value="high">높음</option></select></div>
+    </section>
+
+    <section id="info-pane" role="tabpanel" aria-labelledby="tab-info" hidden>
+      <h2>차량 정보</h2>
+      <p class="panel-copy">제네시스 G80 3세대 부분변경 가솔린 2.5 터보 2WD 스탠다드입니다.</p>
+      <dl class="spec-grid"><div><dt>전장</dt><dd>5,005 <small>mm</small></dd></div><div><dt>전폭</dt><dd>1,925 <small>mm</small></dd></div><div><dt>전고</dt><dd>1,465 <small>mm</small></dd></div><div><dt>축거</dt><dd>3,010 <small>mm</small></dd></div></dl>
+      <dl class="spec-list"><div><dt>엔진</dt><dd>직렬 4기통 2.5 T-GDi</dd></div><div><dt>배기량</dt><dd>2,497 cc</dd></div><div><dt>최고 출력</dt><dd>304 PS @ 5,800 rpm</dd></div><div><dt>최대 토크</dt><dd>43.0 kgf·m @ 1,650–4,000 rpm</dd></div></dl>
+      <h3>쇼룸 외장 색상</h3><p class="panel-copy" id="info-colors"></p>
+      <h3>카탈로그 휠·타이어 규격</h3>
+      <dl class="spec-list"><div><dt>18″ · 8.0J</dt><dd>앞·뒤 245/50 R18</dd></div><div><dt>19″ · 앞 8.5J / 뒤 9.5J</dt><dd>앞 245/45 / 뒤 275/40 ZR19</dd></div><div><dt>20″ · 앞 8.5J / 뒤 9.5J</dt><dd>앞 245/40 / 뒤 275/35 ZR20</dd></div></dl>
+      <p class="note">휠 선택 가능 여부는 트림과 패키지에 따라 달라집니다. <a href="https://www.genesis.com/kr/ko/support/download-center/genesis-models.html" target="_blank" rel="noopener">제네시스 공식 카탈로그</a></p>
+    </section>
+
+    <section id="analysis-pane" role="tabpanel" aria-labelledby="tab-analysis" hidden>
+      <h2>모델링 분석</h2>
+      <h3>표면 표현</h3><div id="modes" class="choices view-options"></div>
+      <h3>정사영</h3><div class="choices pair"><button type="button" class="option" data-view="orthoFront" aria-pressed="false" data-vehicle>정면</button><button type="button" class="option" data-view="orthoSide" aria-pressed="false" data-vehicle>측면</button></div>
+      <h3>가이드</h3><div class="choices pair"><button type="button" class="option" id="axis" aria-pressed="false" data-vehicle>좌표축</button><button type="button" class="option" id="dimensions" aria-pressed="false" data-vehicle>차량 치수</button></div>
+      <div class="metrics"><p id="mesh-stats"></p><p id="fps">FPS 측정 중</p></div>
+    </section>
+  </aside>
+</main>
+<footer class="dock">
+  <div class="dock-info"><strong>GENESIS G80</strong><span>비공식 3D 쇼룸</span></div>
+  <div class="tools" aria-label="쇼룸 빠른 조작">
+    <button type="button" id="spin" class="tool" data-vehicle aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-rotate"></use></svg><span>자동 회전</span></button>
+    <button type="button" id="camera-reset" class="tool" data-vehicle ><svg class="icon" aria-hidden="true"><use href="#icon-reset"></use></svg><span>카메라 초기화</span></button>
+    <div class="capture-group">
+      <button type="button" id="save-png" class="tool" data-vehicle ><svg class="icon" aria-hidden="true"><use href="#icon-camera"></use></svg><span>PNG 저장</span></button>
+      <label class="sr-only" for="png-size">PNG 해상도</label><select id="png-size" data-vehicle><option value="view">화면 크기</option><option value="hd">Full HD</option></select>
+    </div>
+    <button type="button" class="tool" data-fullscreen aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-expand"></use></svg><span>전체 화면</span></button>
+    <button type="button" id="reset" class="tool" data-vehicle ><svg class="icon" aria-hidden="true"><use href="#icon-sliders"></use></svg><span>설정 초기화</span></button>
+  </div>
+  <p id="action-status" role="status" hidden></p>
+</footer>
+</div>
+<script src="./showroom.js" defer></script>
+</body>
+</html>
